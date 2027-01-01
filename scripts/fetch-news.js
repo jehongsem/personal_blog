@@ -236,12 +236,13 @@ async function generateBlogPostWithClaude(selectedNews, allNews, category, photo
     month: 'long',
     day: 'numeric'
   });
+  const currentYear = kstNow().getUTCFullYear();
 
   const prompt = `당신은 IT/AI/대입진학/경영 분야 전문 블로거입니다. 아래 뉴스를 바탕으로 독자들에게 유익한 블로그 포스트를 작성해주세요.
 
 ## 중요: 현재 날짜
 오늘은 ${currentDate}입니다.
-반드시 2026년 현재 시점을 기준으로 작성하세요. 2024년, 2025년 등 과거 시제로 작성하지 마세요.
+반드시 ${currentYear}년 현재 시점을 기준으로 작성하세요. ${currentYear - 2}년, ${currentYear - 1}년 등 과거 시제로 작성하지 마세요.
 
 ## 오늘의 주요 뉴스
 제목: ${selectedNews.title}
@@ -255,7 +256,7 @@ ${relatedNews}
 1. 위 뉴스를 바탕으로 "${category}" 카테고리에 맞는 블로그 포스트를 작성해주세요.
 ${CATEGORY_GUIDE[category] || ''}
 2. 단순 뉴스 전달이 아닌, 독자에게 인사이트를 주는 분석 글로 작성해주세요.
-3. 반드시 2026년 현재 시점에서 작성하세요.
+3. 반드시 ${currentYear}년 현재 시점에서 작성하세요.
 4. 다음 구조로 작성해주세요:
    - 도입부: 왜 이 주제가 중요한지
    - 본문: 핵심 내용 설명 및 분석
