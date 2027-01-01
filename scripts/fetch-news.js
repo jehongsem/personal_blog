@@ -512,8 +512,32 @@ async function main() {
   console.log(`제목: ${post.title}`);
 
   updatePostIndex(filename);
+  updateSitemap();
 
   console.log('\n=== 자동 포스팅 완료 ===');
+}
+
+// sitemap.xml 갱신 (index.json에 있는 글 전체를 다시 기록)
+function updateSitemap() {
+  try {
+    const site = 'https://ahnsem.com';
+    const index = JSON.parse(fs.readFileSync(CONFIG.indexFile, 'utf8'));
+    const posts = [];
+    for (const file of index) {
+      const filePath = path.join(CONFIG.postsDir, file);
+      if (!fs.existsSync(filePath)) continue;
+      const post = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      posts.push({ loc: `${site}/post.html?id=${encodeURIComponent(post.id)}`, date: post.date });
+    }
+    const latest = posts.map(p => p.date).sort().pop();
+    const pages = [{ loc: `${site}/`, date: latest }, { loc: `${site}/blog.html`, date: latest }, ...posts];
+    const urls = pages.map(p => `  <url><loc>${p.loc}</loc><lastmod>${p.date}</lastmod></url>`).join('\n');
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+    fs.writeFileSync(path.join(__dirname, '..', 'sitemap.xml'), xml, 'utf8');
+    console.log(`sitemap.xml 업데이트 완료 (글 ${posts.length}개)`);
+  } catch (e) {
+    console.error('sitemap.xml 업데이트 실패 (포스팅은 계속 진행):', e.message);
+  }
 }
 
 main().catch(err => {
