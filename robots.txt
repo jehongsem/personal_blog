@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jehongsem.github.io/personal_blog/sitemap.xml
+Sitemap: https://ahnsem.com/sitemap.xml
